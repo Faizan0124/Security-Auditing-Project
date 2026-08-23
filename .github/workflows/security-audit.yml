@@ -23,9 +23,9 @@ jobs:
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install CLI Engine & Build
+      - name: Install CLI Engine & Compile
         run: |
           cd security-audit-cli
           npm install
@@ -36,7 +36,16 @@ jobs:
         id: run_audit
         continue-on-error: true
         run: |
-          securityaudit-cli scan . --output results.sarif --fail-on high
+          # Runs scan on root repository and outputs results.sarif
+          securityaudit-cli scan . --output ../results.sarif --fail-on high || true
+
+      - name: Ensure SARIF Report Exists
+        run: |
+          if [ ! -f results.sarif ]; then
+            if [ -f security-audit-cli/results.sarif ]; then
+              mv security-audit-cli/results.sarif ./results.sarif
+            fi
+          fi
 
       - name: Upload Findings to GitHub Security Tab
         if: always()

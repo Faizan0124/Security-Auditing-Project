@@ -2,7 +2,6 @@
   "name": "securityaudit-cli",
   "version": "1.0.0",
   "description": "White-box security and dependency auditor",
-  "type": "module",
   "main": "dist/index.js",
   "bin": {
     "securityaudit-cli": "./bin/audit.js"
@@ -15,8 +14,7 @@
   ],
   "scripts": {
     "build": "tsc",
-    "start": "node bin/audit.js",
-    "scan": "tsx src/index.ts scan"
+    "scan": "node ./bin/audit.js scan"
   },
   "keywords": [
     "security",
