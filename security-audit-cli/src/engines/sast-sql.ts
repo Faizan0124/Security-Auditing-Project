@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import { parse } from '@babel/parser';
+// @ts-ignore
 import traverse from '@babel/traverse';
 
 export interface CodeFinding {
@@ -30,11 +31,12 @@ export async function auditSQLInjection(filePath: string): Promise<CodeFinding[]
     return findings; // Skip files with parser errors
   }
 
+  // @ts-ignore
   traverse(ast, {
-    TemplateLiteral(path) {
+    TemplateLiteral(path: any) {
       // Check if template literal contains embedded expressions (${...})
       if (path.node.expressions.length > 0) {
-        const rawString = path.node.quasis.map((q) => q.value.raw).join(' ');
+        const rawString = path.node.quasis.map((q: any) => q.value.raw).join(' ');
 
         if (SQL_KEYWORDS.test(rawString)) {
           const loc = path.node.loc?.start;

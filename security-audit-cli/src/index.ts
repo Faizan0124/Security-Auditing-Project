@@ -91,8 +91,7 @@ export async function runFullLocalAudit(targetPath: string, includeHistory: bool
   const BATCH_SIZE = 50;
   for (let i = 0; i < allCodeFiles.length; i += BATCH_SIZE) {
     const chunk = allCodeFiles.slice(i, i + BATCH_SIZE);
-    const chunkPromises = chunk.map((file) => scanUniversalFile(path.join(targetPath, file)));
-    const chunkResults = await Promise.all(chunkPromises);
+    const chunkResults = await Promise.all(chunk.map((file: string) => scanUniversalFile(path.join(targetPath, file))));
 
     for (const fileFindings of chunkResults) {
       allFindings.push(...fileFindings);
