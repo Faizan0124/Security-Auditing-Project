@@ -1,0 +1,57 @@
+name: Security Audit SAST & Dependency Check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    # Run every Monday at 04:00 UTC
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+  security-events: write # Required to upload findings to GitHub Security Tab
+  actions: read
+
+jobs:
+  audit:
+    name: Run White-Box Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install CLI Engine & Build
+        run: |
+          cd security-audit-cli
+          npm ci
+          npm run build
+          npm link
+
+      - name: Execute Security Audit Scan
+        # Use continue-on-error so SARIF gets uploaded even if high/critical issues are detected
+        continue-on-error: true
+        id: run_audit
+        run: |
+          securityaudit-cli scan . --output results.sarif --fail-on high
+
+      - name: Upload Findings to GitHub Security Tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: results.sarif
+          category: SecurityAuditCLI
+
+      - name: Enforce CI Quality Gate
+        if: steps.run_audit.outcome == 'failure'
+        run: |
+          echo "❌ Critical or High severity security vulnerabilities were detected in your PR."
+          exit 1

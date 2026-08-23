@@ -1,0 +1,55 @@
+{
+  "name": "securityaudit-cli",
+  "version": "1.0.0",
+  "description": "White-box security and dependency auditor",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "securityaudit-cli": "./bin/audit.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node bin/audit.js",
+    "scan": "tsx src/index.ts scan"
+  },
+  "keywords": [
+    "security",
+    "sast",
+    "sca",
+    "audit",
+    "dast"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@babel/parser": "^8.0.4",
+    "@babel/traverse": "^8.0.4",
+    "axios": "^1.19.0",
+    "chalk": "^6.0.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^15.0.0",
+    "diff": "^9.0.0",
+    "glob": "^13.0.6",
+    "ink": "^7.1.1",
+    "ora": "^9.4.1",
+    "prompts": "^2.4.2",
+    "react": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/babel__traverse": "^7.28.0",
+    "@types/diff": "^8.0.0",
+    "@types/glob": "^9.0.0",
+    "@types/node": "^26.2.0",
+    "@types/prompts": "^2.4.9",
+    "@types/react": "^19.2.18",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,59 @@
+name: Release Binaries & NPM Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun & Node
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install Dependencies & Build JS
+        run: |
+          cd security-audit-cli
+          npm ci
+          npm run build
+
+      - name: Compile Standalone Binaries (Bun Cross-Compile)
+        run: |
+          cd security-audit-cli
+          mkdir -p ../dist-bin
+          # Linux x64
+          bun build --compile --target=bun-linux-x64 src/index.ts --outfile ../dist-bin/securityaudit-linux-x64
+          # macOS Apple Silicon (ARM64)
+          bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile ../dist-bin/securityaudit-macos-arm64
+          # macOS Intel (x64)
+          bun build --compile --target=bun-darwin-x64 src/index.ts --outfile ../dist-bin/securityaudit-macos-x64
+          # Windows x64
+          bun build --compile --target=bun-windows-x64 src/index.ts --outfile ../dist-bin/securityaudit-windows-x64.exe
+
+      - name: Create GitHub Release with Binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-bin/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to NPM
+        run: |
+          cd security-audit-cli
+          npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
