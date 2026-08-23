@@ -6,6 +6,7 @@ import { LiveScanView } from '@/components/LiveScanView';
 import { ResultsDashboardView } from '@/components/ResultsDashboardView';
 import { Header } from '@/components/Header';
 import { ScanResult } from '@/lib/types';
+import { runClientScan } from '@/lib/scanner';
 
 type AppState = 'INPUT' | 'SCANNING' | 'RESULTS';
 
@@ -23,28 +24,20 @@ export default function Home() {
     setAbortController(controller);
 
     try {
-      const res = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-        signal: controller.signal
+      // Small simulated delay for UX of 'Live Scan' steps
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const result = await runClientScan(url, (status) => {
+        // You could hook this status up to LiveScanView if needed
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.error || 'Security scan failed.');
-        setAppState('INPUT');
-        return;
-      }
-
-      setScanResult(data as ScanResult);
+      
+      setScanResult(result);
       setAppState('RESULTS');
     } catch (err: any) {
       if (err.name === 'AbortError') {
         console.log('Scan cancelled by user.');
       } else {
-        alert(err.message || 'Could not connect to scanner API.');
+        alert(err.message || 'Could not complete scan.');
         setAppState('INPUT');
       }
     } finally {
