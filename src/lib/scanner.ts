@@ -1,5 +1,5 @@
 import { ScanResult, Finding } from './types';
-import { calculateSecurityScore } from './scoring';
+import { calculatePostureScore } from './scoring';
 
 export async function runClientScan(targetUrl: string, onProgress?: (msg: string) => void): Promise<ScanResult> {
   const url = targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`;
@@ -80,7 +80,7 @@ export async function runClientScan(targetUrl: string, onProgress?: (msg: string
   }
 
   onProgress?.('Evaluating security posture score...');
-  const score = calculateSecurityScore(findings);
+  const score = calculatePostureScore(findings);
 
   return {
     target: hostname,
