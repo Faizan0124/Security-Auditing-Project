@@ -1,5 +1,6 @@
 import { ScanResult, Finding } from './types';
 import { calculatePostureScore } from './scoring';
+import { auditNetworkInfrastructure } from './checks/network-optimizer';
 
 export async function runClientScan(targetUrl: string, onProgress?: (msg: string) => void): Promise<ScanResult> {
   const url = targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`;
@@ -67,6 +68,10 @@ export async function runClientScan(targetUrl: string, onProgress?: (msg: string
           remediation: 'Add X-Frame-Options: DENY or frame-ancestors: \'none\''
         });
       }
+
+      // 3. Network Infrastructure & Edge Profiling
+      const networkFindings = await auditNetworkInfrastructure(url, res);
+      findings.push(...networkFindings);
     }
   } catch {
     // If CORS prevents direct header inspection, add an informational finding
